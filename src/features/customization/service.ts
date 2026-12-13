@@ -4,10 +4,12 @@ import type { DesignPlacement } from "@/generated/prisma/enums";
 import { getPrisma } from "@/lib/prisma";
 import { deleteObject, headObject, isR2Configured, makeObjectKey, presignUpload } from "@/lib/r2";
 import { generateReference } from "@/lib/reference";
-import { MAX_IMAGE_BYTES, type SubmitCustomizationInput } from "./schemas";
+import { CUSTOM_GARMENT_NAME, MAX_IMAGE_BYTES, type SubmitCustomizationInput } from "./schemas";
 
 /**
- * Customization requests are quote requests, never orders. They live in their own
+ * Customization requests are quote requests, never orders. Customers design on a
+ * plain T-shirt in a colour and size the admin offers (see ./options.ts), not on a
+ * catalogue product. They live in their own
  * table; an admin can later create an Order from an accepted quotation, and the
  * request keeps a link to it.
  *
@@ -22,7 +24,7 @@ import { MAX_IMAGE_BYTES, type SubmitCustomizationInput } from "./schemas";
 const UPLOAD_URL_TTL_SECONDS = 600;
 
 export async function createCustomizationRequest(
-  data: SubmitCustomizationInput & { customerPhone: string; productId: string; productName: string },
+  data: SubmitCustomizationInput & { customerPhone: string; colorHex: string | null },
 ): Promise<{ requestId: string; reference: string; uploads: { index: number; uploadUrl: string }[]; imageStorageAvailable: boolean }> {
   const prisma = getPrisma();
   const imageStorageAvailable = isR2Configured("private");
@@ -52,10 +54,10 @@ export async function createCustomizationRequest(
             idempotencyKey: data.idempotencyKey,
             customerName: data.customerName,
             customerPhone: data.customerPhone,
-            productId: data.productId,
-            productNameSnapshot: data.productName,
+            productNameSnapshot: CUSTOM_GARMENT_NAME,
             size: data.size,
             colorName: data.colorName,
+            colorHex: data.colorHex,
             quantity: data.quantity,
             placements: data.placements as DesignPlacement[],
             designDescription: data.designDescription,
@@ -68,6 +70,8 @@ export async function createCustomizationRequest(
           originalFileName: img.name.slice(0, 200),
           mimeType: img.type,
           sizeBytes: img.size,
+          placement: (img.placement && data.placements.includes(img.placement) ? img.placement : null) as DesignPlacement | null,
+          isSketch: !!img.sketch,
         }));
         // Created one by one so createdAt order matches the browser's file order (used on retries).
         for (const row of rows) await tx.customizationImage.create({ data: row });
@@ -95,7 +99,7 @@ export async function verifyCustomizationUploads(requestId: string, idempotencyK
   const prisma = getPrisma();
   const request = await prisma.customizationRequest.findFirst({
     where: { id: requestId, idempotencyKey },
-    include: { images: true, product: { select: { name: true } } },
+    include: { images: true },
   });
   if (!request) return null;
 

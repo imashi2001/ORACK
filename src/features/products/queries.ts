@@ -57,7 +57,7 @@ function toProduct(row: ProductRow): Product {
     sizes,
     variants,
     images: row.images.map((i) => ({ id: i.id, url: i.url, alt: i.altText, colorName: i.colorName })),
-    tag: discountPercent ? `-${discountPercent}%` : row.isNewArrival ? "New" : row.isCustomizable ? "Customizable" : undefined,
+    tag: discountPercent ? `-${discountPercent}%` : row.isNewArrival ? "New" : undefined,
     isFeatured: row.isFeatured,
     isNewArrival: row.isNewArrival,
     isCustomizable: row.isCustomizable,
@@ -138,10 +138,6 @@ export async function getNewArrivals(): Promise<Product[]> {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   return (await loadActiveProducts()).find((p) => p.slug === slug) ?? null;
-}
-
-export async function getCustomizableProducts(): Promise<Product[]> {
-  return (await loadActiveProducts()).filter((p) => p.isCustomizable);
 }
 
 export async function getAllProductSlugs(): Promise<string[]> {

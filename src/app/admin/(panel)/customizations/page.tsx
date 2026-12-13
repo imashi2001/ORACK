@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ShirtIcon } from "lucide-react";
 import { adminButton, adminInput, Badge, EmptyState, PageHeader, PanelSkeleton } from "@/features/admin/components/ui";
 import { listCustomizations } from "@/features/admin/customizations/queries";
 import { CUSTOMIZATION_STATUSES, customizationStatusMeta, formatDateTime } from "@/features/admin/labels";
@@ -12,7 +13,15 @@ export const metadata: Metadata = { title: "Custom requests" };
 export default function CustomizationsPage({ searchParams }: PageProps<"/admin/customizations">) {
   return (
     <>
-      <PageHeader title="Custom requests" description="Quote requests for custom prints. They become orders only after the customer accepts a quotation." />
+      <PageHeader
+        title="Custom requests"
+        description="Customer-designed T-shirts sent from the Custom studio. They become orders only after the customer accepts a quotation."
+        actions={
+          <Link href="/admin/customizations/options" className={adminButton({ variant: "secondary", size: "sm" })}>
+            <ShirtIcon /> T-shirt colours &amp; sizes
+          </Link>
+        }
+      />
       <Suspense fallback={<PanelSkeleton />}>
         <Requests searchParams={searchParams} />
       </Suspense>
@@ -73,8 +82,8 @@ async function Requests({ searchParams }: Pick<PageProps<"/admin/customizations"
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">Reference</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Customer</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Product</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Images</th>
+                <th scope="col" className="px-4 py-3 font-semibold">T-shirt</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Artwork</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Received</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Status</th>
               </tr>
@@ -94,7 +103,10 @@ async function Requests({ searchParams }: Pick<PageProps<"/admin/customizations"
                       <div className="text-xs text-smoke">{r.customerPhone}</div>
                     </td>
                     <td className="px-4 py-3">
-                      {r.productNameSnapshot} <span className="text-smoke">× {r.quantity}</span>
+                      <span className="inline-flex items-center gap-2">
+                        {r.colorHex && <span aria-hidden="true" className="size-3.5 rounded-full border border-black/20" style={{ backgroundColor: r.colorHex }} />}
+                        {r.colorName} / {r.size} <span className="text-smoke">× {r.quantity}</span>
+                      </span>
                     </td>
                     <td className="px-4 py-3">{r.imageCount}</td>
                     <td className="px-4 py-3 text-smoke">{formatDateTime(r.createdAt)}</td>

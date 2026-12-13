@@ -75,7 +75,7 @@ export function buildCustomizationMessage(c: CustomizationMessageInput): string 
     `Placement: ${c.placements.join(", ")}`,
     `Design: ${c.designDescription}`,
     ...(c.additionalInstructions ? [`Notes: ${c.additionalInstructions}`] : []),
-    `Reference images: ${c.imageCount}`,
+    `Artwork / sketches uploaded: ${c.imageCount}`,
     `Name: ${c.customerName}`,
   ].join("\n");
 }

@@ -164,7 +164,7 @@ export async function convertToOrder(requestId: string, input: unknown): Promise
     const setupFee = quote.setupFee.toNumber();
     const lineTotal = unitPrice * quote.quantity;
     const items = [
-      { productId: req.productId, productName: `Custom — ${req.productNameSnapshot}`, size: req.size, colorName: req.colorName, unitPrice, quantity: quote.quantity, lineTotal },
+      { productId: req.productId, productName: req.productNameSnapshot.startsWith("Custom") ? req.productNameSnapshot : `Custom — ${req.productNameSnapshot}`, size: req.size, colorName: req.colorName, unitPrice, quantity: quote.quantity, lineTotal },
       ...(setupFee > 0 ? [{ productId: null, productName: "Setup / print fee", size: "—", colorName: "—", unitPrice: setupFee, quantity: 1, lineTotal: setupFee }] : []),
     ];
 

@@ -38,7 +38,6 @@ describe("placeOrderSchema", () => {
 
 describe("customization request validation", () => {
   const req = {
-    productSlug: "tee",
     colorName: "Black",
     size: "M",
     quantity: 10,

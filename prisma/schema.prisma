@@ -63,7 +63,11 @@ enum QuotationStatus {
 }
 
 enum DesignPlacement {
+  /// Small logo on the left chest
+  LEFT_CHEST
   FRONT
+  /// Small print below the back collar
+  BACK_NECK
   BACK
   LEFT_SLEEVE
   RIGHT_SLEEVE
@@ -301,6 +305,8 @@ model CustomizationRequest {
   productNameSnapshot    String
   size                   String
   colorName              String
+  /// Garment colour as picked from the admin-defined customizer colours.
+  colorHex               String?
   quantity               Int
   placements             DesignPlacement[]
   designDescription      String
@@ -328,6 +334,10 @@ model CustomizationImage {
   mimeType         String
   sizeBytes        Int
   status           UploadStatus @default(PENDING)
+  /// Print area this artwork is for. Null = general reference.
+  placement        DesignPlacement?
+  /// True when the customer drew it in the on-site sketch pad.
+  isSketch         Boolean      @default(false)
   createdAt        DateTime     @default(now())
 
   request CustomizationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
@@ -378,6 +388,8 @@ model BusinessSetting {
   sizeGuide           Json?
   /// Seasonal decorations (snow, banner, lights…), edited in Admin → Seasonal.
   seasonal            Json?
+  /// T-shirt colours and sizes offered in the Custom studio, edited in Admin → Custom requests → T-shirt options.
+  customizer          Json?
   updatedAt           DateTime @updatedAt
 }
 

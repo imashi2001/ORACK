@@ -146,7 +146,6 @@ export function ProductForm({ product, categories }: { product?: ProductInput & 
             <legend className={cn(adminLabel, "mb-2")}>Visibility</legend>
             <Check label="Featured on home page" {...form.register("isFeatured")} />
             <Check label="Show in New arrivals" {...form.register("isNewArrival")} />
-            <Check label="Customizable (custom print requests)" {...form.register("isCustomizable")} />
           </fieldset>
         </div>
         <div className="mt-4">

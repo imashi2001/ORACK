@@ -20,11 +20,11 @@ const PLACES: { id: string; label: string; print: PrintStyle }[] = [
 
 const STEPS = [
   {
-    title: "Choose your blank",
-    body: "Pick the piece, colour, size and quantity.",
+    title: "Pick your T-shirt",
+    body: "Choose the colour, size, quantity and where to print.",
   },
   {
-    title: "Describe it, upload references",
+    title: "Upload your art or sketch it",
     body: "Your images stay private — only our team can see them.",
   },
   {

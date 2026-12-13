@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test("a customer can send a custom design request", async ({ page }) => {
-  await page.goto("/customize?product=classic-oversized-tee");
+  await page.goto("/customize");
   await expect(page.getByRole("heading", { level: 1, name: "Make it yours." })).toBeVisible();
 
-  await page.getByRole("button", { name: /Back/ }).first().click();
+  await page.getByRole("button", { name: /^Back Large back print/ }).click();
+  await expect(page.getByRole("radio", { name: "back" }).first()).toBeChecked();
   await page.getByLabel(/Describe your design/).fill("Team name across the back in white ink");
   await page.getByLabel(/Full name/).fill("E2E Customer");
   await page.getByLabel(/WhatsApp number/).fill("0712345678");

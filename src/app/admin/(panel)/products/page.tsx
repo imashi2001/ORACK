@@ -104,7 +104,6 @@ async function ProductsTable({ searchParams }: Pick<PageProps<"/admin/products">
                           <span className="flex gap-1.5 text-xs text-smoke">
                             {p.isFeatured && <span>Featured</span>}
                             {p.isNewArrival && <span>New</span>}
-                            {p.isCustomizable && <span>Customizable</span>}
                           </span>
                         </span>
                       </Link>

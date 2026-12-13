@@ -10,7 +10,7 @@ import { SizeChart } from "@/features/settings/size-chart";
 import { hasMeasurements } from "@/features/settings/size-guide";
 import { cta } from "@/components/shop/cta";
 import { WhatsAppIcon } from "@/components/shop/icons";
-import { Sticker, Tape } from "@/components/shop/street";
+import { Tape } from "@/components/shop/street";
 import { formatLKR } from "@/lib/format";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
@@ -128,13 +128,6 @@ export function ProductDetail({ product }: { product: Product }) {
             {renderView(current, true)}
           </div>
           <span className="eyebrow absolute top-5 left-4 text-smoke sm:top-6 sm:left-5">{current.label}</span>
-          {product.isCustomizable && (
-            <span className="absolute top-5 right-4 sm:top-6 sm:right-5">
-              <Sticker tone="dark" rotate={4}>
-                Customizable
-              </Sticker>
-            </span>
-          )}
           {views.length > 1 && (
             <>
               <button
@@ -303,15 +296,13 @@ export function ProductDetail({ product }: { product: Product }) {
           </a>
         </div>
 
-        {product.isCustomizable && (
-          <Link href={`/customize?product=${product.slug}`} className="flex items-center justify-between gap-4 bg-ink px-5 py-4.5 text-white">
-            <span className="flex flex-col gap-1">
-              <span className="eyebrow text-[10px] text-[#a3a3a3]">Custom studio</span>
-              <span className="text-[15px] font-semibold">Want your own print on this?</span>
-            </span>
-            <ArrowRightIcon className="size-4.5" />
-          </Link>
-        )}
+        <Link href="/customize" className="flex items-center justify-between gap-4 bg-ink px-5 py-4.5 text-white">
+          <span className="flex flex-col gap-1">
+            <span className="eyebrow text-[10px] text-[#a3a3a3]">Custom studio</span>
+            <span className="text-[15px] font-semibold">Want a T-shirt with your own design?</span>
+          </span>
+          <ArrowRightIcon className="size-4.5" />
+        </Link>
 
         <div>
           {[

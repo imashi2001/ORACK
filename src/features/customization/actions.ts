@@ -1,7 +1,6 @@
 "use server";
 
 import { z } from "zod";
-import { getProductBySlug } from "@/features/products/queries";
 import { getPublicSettings } from "@/features/settings/queries";
 import { normaliseSriLankanMobile } from "@/lib/format";
 import { log } from "@/lib/log";
@@ -10,11 +9,12 @@ import { getRequestMeta } from "@/lib/request";
 import { buildCustomizationMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import {
   finalizeCustomizationSchema,
-  PLACEMENTS,
+  placementLabel,
   submitCustomizationSchema,
   type FinalizeCustomizationResult,
   type SubmitCustomizationResult,
 } from "./schemas";
+import { getCustomizerOptions } from "./queries";
 import { createCustomizationRequest, verifyCustomizationUploads } from "./service";
 
 /** Step 1: validate and save the request (status NEW_REQUEST); returns private upload URLs. */
@@ -32,16 +32,16 @@ export async function submitCustomizationRequest(input: unknown): Promise<Submit
     return { ok: false, error: `Too many requests from this connection. Please try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes, or message us on WhatsApp.` };
   }
 
-  const product = await getProductBySlug(data.productSlug);
-  if (!product || !product.isCustomizable) return { ok: false, error: "That product can't be customized. Please pick another." };
-  if (!product.colours.some((c) => c.name === data.colorName)) return { ok: false, error: "That colour isn't available for this product." };
+  const options = await getCustomizerOptions();
+  const colour = options.colours.find((c) => c.name === data.colorName);
+  if (!colour) return { ok: false, error: "That T-shirt colour isn't available any more. Please pick another." };
+  if (!options.sizes.includes(data.size)) return { ok: false, error: "That size isn't available any more. Please pick another." };
 
   try {
     const res = await createCustomizationRequest({
       ...data,
       customerPhone: normaliseSriLankanMobile(data.customerPhone) ?? data.customerPhone,
-      productId: product.id,
-      productName: product.name,
+      colorHex: colour.hex,
     });
     return { ok: true, ...res };
   } catch (e) {
@@ -69,7 +69,7 @@ export async function finalizeCustomizationRequest(input: unknown): Promise<Fina
     colorName: request.colorName,
     size: request.size,
     quantity: request.quantity,
-    placements: request.placements.map((v) => PLACEMENTS.find((p) => p.value === v)?.label ?? v),
+    placements: request.placements.map(placementLabel),
     designDescription: request.designDescription,
     additionalInstructions: request.additionalInstructions ?? undefined,
     imageCount: uploadedCount,

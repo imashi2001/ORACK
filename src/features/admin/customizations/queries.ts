@@ -35,6 +35,9 @@ export async function listCustomizations(f: { q?: string; status?: Customization
         customerName: true,
         customerPhone: true,
         productNameSnapshot: true,
+        colorName: true,
+        colorHex: true,
+        size: true,
         quantity: true,
         status: true,
         createdAt: true,
@@ -65,6 +68,8 @@ export async function getCustomizationDetail(id: string) {
       fileName: img.originalFileName,
       sizeBytes: img.sizeBytes,
       status: img.status,
+      placement: img.placement,
+      isSketch: img.isSketch,
       // Signed GET URL valid for 5 minutes; the bucket itself is never public.
       url: storage && img.status === "UPLOADED" ? await presignDownload("private", img.objectKey, 300) : null,
     })),

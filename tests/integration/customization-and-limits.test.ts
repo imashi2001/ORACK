@@ -3,26 +3,24 @@ import { isLoginThrottled, recordLoginAttempt } from "@/features/auth/throttle";
 import { createCustomizationRequest, verifyCustomizationUploads } from "@/features/customization/service";
 import { getPrisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { hasTestDb, resetDb, seedCatalog, uuid } from "./helpers";
+import { hasTestDb, resetDb, uuid } from "./helpers";
 
 describe.skipIf(!hasTestDb)("custom requests (real database)", () => {
   beforeEach(resetDb);
 
   const base = {
-    productSlug: "test-tee",
     colorName: "Black",
     size: "M",
     quantity: 10,
-    placements: ["FRONT", "BACK"],
+    placements: ["FRONT", "BACK"] as ("FRONT" | "BACK")[],
     designDescription: "Team logo on the back",
     customerName: "Kasun",
     customerPhone: "0712345678",
-    images: [{ name: "logo.png", type: "image/png" as const, size: 1200 }],
+    images: [{ name: "logo.png", type: "image/png" as const, size: 1200, placement: "BACK" as const }],
   };
 
   it("saves a quote request separately from orders, and is idempotent", async () => {
-    const { product } = await seedCatalog();
-    const input = { ...base, idempotencyKey: uuid(1), productId: product.id, productName: product.name };
+    const input = { ...base, idempotencyKey: uuid(1), colorHex: "#111111" };
     const first = await createCustomizationRequest(input);
     const again = await createCustomizationRequest(input);
 
@@ -36,12 +34,11 @@ describe.skipIf(!hasTestDb)("custom requests (real database)", () => {
     expect(await prisma.customizationRequest.count()).toBe(1);
     expect(await prisma.order.count()).toBe(0);
     const saved = await prisma.customizationRequest.findUniqueOrThrow({ where: { id: first.requestId } });
-    expect(saved).toMatchObject({ status: "NEW_REQUEST", productNameSnapshot: "Test Tee", placements: ["FRONT", "BACK"] });
+    expect(saved).toMatchObject({ status: "NEW_REQUEST", productNameSnapshot: "Custom T-shirt", colorHex: "#111111", productId: null, placements: ["FRONT", "BACK"] });
   });
 
   it("only lets the holder of the idempotency key confirm uploads", async () => {
-    const { product } = await seedCatalog();
-    const req = await createCustomizationRequest({ ...base, idempotencyKey: uuid(2), productId: product.id, productName: product.name });
+    const req = await createCustomizationRequest({ ...base, idempotencyKey: uuid(2), colorHex: null });
     expect(await verifyCustomizationUploads(req.requestId, uuid(999))).toBeNull();
     const ok = await verifyCustomizationUploads(req.requestId, uuid(2));
     expect(ok?.request.reference).toBe(req.reference);
