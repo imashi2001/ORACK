@@ -47,6 +47,14 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
+    // Every distinct (image, width, quality, format) counts as one Vercel image transformation,
+    // so keep the variant set small: ~6 widths, one quality, WebP only.
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [128, 256, 384],
+    qualities: [75],
+    formats: ["image/webp"],
+    // Uploads get a fresh object key, so a long cache is safe (a replaced photo has a new URL).
+    minimumCacheTTL: 2678400, // 31 days
     remotePatterns: r2Public ? [{ protocol: r2Public.protocol.replace(":", "") as "https" | "http", hostname: r2Public.hostname, pathname: "/**" }] : [],
   },
   turbopack: {
