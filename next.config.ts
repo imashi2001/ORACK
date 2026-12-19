@@ -47,6 +47,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
+    // Vercel's image-transformation quota is exhausted, so serve images as-is from R2 / public.
+    // Remove this line to turn optimization back on; the variant limits below then apply.
+    unoptimized: true,
     // Every distinct (image, width, quality, format) counts as one Vercel image transformation,
     // so keep the variant set small: ~6 widths, one quality, WebP only.
     deviceSizes: [640, 1080, 1920],
